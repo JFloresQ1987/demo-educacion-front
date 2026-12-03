@@ -23,6 +23,7 @@ import {
   AvailableSchedule,
   SelectedSchedule,
 } from '../../models/student-schedule.model';
+import { DayOfWeek } from '../../models/class-schedule.model';
 
 @Component({
   selector: 'app-student-schedule',
@@ -49,6 +50,7 @@ export class StudentScheduleComponent implements OnInit {
   readonly selectedSchedules = signal<SelectedSchedule[]>([]);
 
   readonly selectedCareer = signal<Career | null>(null);
+  // readonly selectedModule = signal<string | null>(null);
   readonly selectedModule = signal<string | null>(null);
 
   readonly selectedAvailable = signal<AvailableSchedule[]>([]);
@@ -59,6 +61,22 @@ export class StudentScheduleComponent implements OnInit {
   readonly canRegister = computed(() => this.selectedAvailable().length > 0 && !this.loading());
 
   readonly canRemove = computed(() => this.selectedRegistered().length > 0 && !this.loading());
+
+  readonly selectedModuleName = computed(() => {
+    const selectedId = this.selectedModule();
+
+    return this.modules().find((module) => module.id === selectedId)?.name ?? 'No seleccionado';
+  });
+
+  readonly days = [
+    { label: 'LUNES', value: DayOfWeek.MONDAY },
+    { label: 'MARTES', value: DayOfWeek.TUESDAY },
+    { label: 'MIERCOLES', value: DayOfWeek.WEDNESDAY },
+    { label: 'JUEVES', value: DayOfWeek.THURSDAY },
+    { label: 'VIERNES', value: DayOfWeek.FRIDAY },
+    { label: 'SABADO', value: DayOfWeek.SATURDAY },
+    { label: 'DOMINGO', value: DayOfWeek.SUNDAY },
+  ];
 
   ngOnInit(): void {
     this.loadCareers();
@@ -74,15 +92,15 @@ export class StudentScheduleComponent implements OnInit {
     });
   }
 
-  // loadModules(): void {
-  //   this.service.getModules().subscribe({
-  //     next: (response) => {
-  //       const modules = response.data;
-  //       this.modules.set(modules);
-  //     },
-  //     error: () => this.showError('No se pudieron cargar las carreras.'),
-  //   });
-  // }
+  private loadModules(careerId: string): void {
+    this.service.getModules(careerId).subscribe({
+      next: (response) => {
+        const modules = response.data;
+        this.modules.set(modules);
+      },
+      error: () => this.showError('No se pudieron cargar los módulos.'),
+    });
+  }
 
   onCareerChange(career: Career | null): void {
     this.selectedCareer.set(career);
@@ -106,14 +124,16 @@ export class StudentScheduleComponent implements OnInit {
           grades.map((item) => [item.course.module.id, item.course.module]),
         );
 
-        this.modules.set(
-          [...uniqueModules.values()]
-            .sort((a, b) => a.number - b.number)
-            .map((module) => ({
-              id: module.id,
-              name: module.name,
-            })),
-        );
+        // this.modules.set(
+        //   [...uniqueModules.values()]
+        //     .sort((a, b) => a.number - b.number)
+        //     .map((module) => ({
+        //       id: module.id,
+        //       name: module.name,
+        //     })),
+        // );
+
+        this.loadModules(career.id);
       },
       error: () => this.showError('No se pudo cargar el resumen académico.'),
     });
@@ -140,6 +160,8 @@ export class StudentScheduleComponent implements OnInit {
         },
         error: () => this.showError('No se pudieron cargar los horarios.'),
       });
+
+    this.reloadSchedules();
   }
 
   onAvailableSelectionChange(rows: AvailableSchedule[]): void {
@@ -258,8 +280,16 @@ export class StudentScheduleComponent implements OnInit {
     }
   }
 
-  getDayName(day: number): string {
-    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  getDayName(day: string): string {
+    const days: Record<string, string> = {
+      MONDAY: 'Lunes',
+      TUESDAY: 'Martes',
+      WEDNESDAY: 'Miércoles',
+      THURSDAY: 'Jueves',
+      FRIDAY: 'Viernes',
+      SATURDAY: 'Sábado',
+      SUNDAY: 'Domingo',
+    };
 
     return days[day] ?? 'No definido';
   }
@@ -284,5 +314,92 @@ export class StudentScheduleComponent implements OnInit {
 
   trackByCourseId(index: number, item: AcademicGrade): string {
     return item.course.id;
+  }
+
+  printGrades(): void {
+    if (!this.grades().length) {
+      return;
+    }
+
+    const printContent = document.getElementById('grades-print-area');
+
+    if (!printContent) {
+      return;
+    }
+
+    const printWindow = window.open('', '_blank', 'width=1000,height=700');
+
+    if (!printWindow) {
+      return;
+    }
+
+    printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="es">
+      <head>
+        <meta charset="UTF-8">
+        <title>Resumen de notas académicas</title>
+        <style>
+          @page {
+            size: A4 landscape;
+            margin: 15mm;
+          }
+
+          body {
+            font-family: Arial, sans-serif;
+            color: #334155;
+            padding: 20px;
+          }
+
+          h2 {
+            text-align: center;
+            color: #1e3a5f;
+            margin-bottom: 25px;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+          }
+
+          th {
+            background: #1e3a5f !important;
+            color: white !important;
+            padding: 12px;
+            text-align: left;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          td {
+            padding: 10px;
+            border: 1px solid #dbe2ea;
+          }
+
+          tbody tr:nth-child(even) {
+            background: #f1f5f9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          .text-center {
+            text-align: center;
+          }
+        </style>
+      </head>
+      <body>
+        <h2>RESUMEN DE MIS NOTAS ACADÉMICAS</h2>
+        ${printContent.innerHTML}
+      </body>
+    </html>
+  `);
+
+    printWindow.document.close();
+
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    };
   }
 }

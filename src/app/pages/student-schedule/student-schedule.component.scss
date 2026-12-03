@@ -143,3 +143,51 @@
         }
     }
 }
+
+.table-header-custom {
+    background: #1e3a5f;
+
+    th {
+        background: #1e3a5f !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        padding: 1rem;
+        border-color: #2c4d73;
+    }
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    .section-subtitle {
+        h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0.35rem 0 0;
+            color: var(--text-color-secondary);
+            font-size: 0.875rem;
+        }
+    }
+}
+
+.table-header-custom {
+    th {
+        background: #1e3a5f !important;
+        color: #fff !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

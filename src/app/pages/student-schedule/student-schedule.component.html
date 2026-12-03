@@ -33,44 +33,51 @@
       />
     </div>
 
-    <div class="section-subtitle">
-      <h3>Resumen de mis notas académicas</h3>
+    <div class="section-header">
+      <div class="section-subtitle">
+        <h3>Resumen de mis notas académicas</h3>
+        <p>Consulta y revisa tus calificaciones obtenidas.</p>
+      </div>
+
+      <p-button label="Imprimir" icon="pi pi-print" [outlined]="true" (onClick)="printGrades()" />
     </div>
 
-    <p-table
-      [value]="grades()"
-      [scrollable]="true"
-      scrollHeight="250px"
-      styleClass="p-datatable-sm p-datatable-striped"
-      [tableStyle]="{ 'min-width': '650px' }"
-      [rowTrackBy]="trackByCourseId"
-    >
-      <ng-template #header>
-        <tr>
-          <th>Módulo</th>
-          <th>Sigla</th>
-          <th>Nombre del curso (teoría y práctica)</th>
-          <th class="text-center">Nota del curso</th>
-        </tr>
-      </ng-template>
+    <div id="grades-print-area">
+      <p-table
+        [value]="grades()"
+        [scrollable]="true"
+        scrollHeight="250px"
+        styleClass="p-datatable-sm p-datatable-striped"
+        [tableStyle]="{ 'min-width': '650px' }"
+        [rowTrackBy]="trackByCourseId"
+      >
+        <ng-template #header>
+          <tr class="table-header-custom">
+            <th>Módulo</th>
+            <th>Sigla</th>
+            <th>Nombre del curso (teoría y práctica)</th>
+            <th class="text-center">Nota del curso</th>
+          </tr>
+        </ng-template>
 
-      <ng-template #body let-item>
-        <tr>
-          <td>{{ item.course.module.name }}</td>
-          <td>{{ item.course.code }}</td>
-          <td>{{ item.course.name }}</td>
-          <td class="text-center">
-            {{ item.grade }}
-          </td>
-        </tr>
-      </ng-template>
+        <ng-template #body let-item>
+          <tr>
+            <td>{{ item.course.module.name }}</td>
+            <td>{{ item.course.code }}</td>
+            <td>{{ item.course.name }}</td>
+            <td class="text-center">
+              {{ item.grade }}
+            </td>
+          </tr>
+        </ng-template>
 
-      <ng-template #emptymessage>
-        <tr>
-          <td colspan="4" class="empty-message">No existen notas académicas para mostrar.</td>
-        </tr>
-      </ng-template>
-    </p-table>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4" class="empty-message">No existen notas académicas para mostrar.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
 
     <div class="module-selector">
       <label for="module">Módulo</label>
@@ -109,7 +116,7 @@
         [tableStyle]="{ 'min-width': '1000px' }"
       >
         <ng-template #header>
-          <tr>
+          <tr class="table-header-custom">
             <th style="width: 45px">
               <p-tableHeaderCheckbox />
             </th>
@@ -119,7 +126,7 @@
             <th>Local</th>
             <th>Aula</th>
             <th>Curso</th>
-            <th>Tipo</th>
+            <!-- <th>Tipo</th> -->
             <th>Día y hora</th>
             <th>Profesor</th>
           </tr>
@@ -134,12 +141,12 @@
               <p-tableCheckbox [value]="item" />
             </td>
             <td>{{ selectedCareer()?.name }}</td>
-            <td>{{ selectedModule() }}</td>
+            <td>{{ selectedModuleName() }}</td>
             <td>{{ item.group }}</td>
             <td>{{ item.local }}</td>
             <td>{{ item.classroom }}</td>
             <td>{{ item.courseName }}</td>
-            <td>{{ getComponentName(item.component) }}</td>
+            <!-- <td>{{ getComponentName(item.component) }}</td> -->
             <td>
               {{ getDayName(item.dayOfWeek) }}
               {{ item.startTime }} - {{ item.endTime }}
@@ -173,7 +180,7 @@
   <!-- HORARIOS SELECCIONADOS -->
   <section class="section-card">
     <div class="section-title">
-      <i class="pi pi-calendar-check"></i>
+      <i class="pi pi-calendar"></i>
       <h3>Mi horario seleccionado</h3>
     </div>
 
@@ -190,15 +197,23 @@
         [tableStyle]="{ 'min-width': '1000px' }"
       >
         <ng-template #header>
-          <tr>
+          <tr class="table-header-custom">
             <th style="width: 45px">
               <p-tableHeaderCheckbox />
             </th>
-            <th>Curso</th>
+            <!-- <th>Curso</th>
+            <th>Grupo</th>
+            <th>Local</th>
+            <th>Aula</th>            
+            <th>Día y hora</th>
+            <th>Profesor</th> -->
+            <th>Carrera técnica o especialidad</th>
+            <th>Módulo</th>
             <th>Grupo</th>
             <th>Local</th>
             <th>Aula</th>
-            <th>Tipo</th>
+            <th>Curso</th>
+            <!-- <th>Tipo</th> -->
             <th>Día y hora</th>
             <th>Profesor</th>
           </tr>
@@ -209,16 +224,26 @@
             <td>
               <p-tableCheckbox [value]="item" />
             </td>
-            <td>{{ item.courseName }}</td>
+            <td>{{ selectedCareer()?.name }}</td>
+            <td>{{ selectedModuleName() }}</td>
             <td>{{ item.group }}</td>
             <td>{{ item.local }}</td>
             <td>{{ item.classroom }}</td>
-            <td>{{ getComponentName(item.component) }}</td>
+            <td>{{ item.courseName }}</td>
             <td>
               {{ getDayName(item.dayOfWeek) }}
               {{ item.startTime }} - {{ item.endTime }}
             </td>
             <td>{{ item.teacher }}</td>
+            <!-- <td>{{ item.courseName }}</td>
+            <td>{{ item.group }}</td>
+            <td>{{ item.local }}</td>
+            <td>{{ item.classroom }}</td>            
+            <td>
+              {{ getDayName(item.dayOfWeek) }}
+              {{ item.startTime }} - {{ item.endTime }}
+            </td>
+            <td>{{ item.teacher }}</td> -->
           </tr>
         </ng-template>
 

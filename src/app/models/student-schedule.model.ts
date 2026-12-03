@@ -54,6 +54,22 @@ export interface AvailableSchedule {
 }
 
 export interface SelectedSchedule {
+  // selectionId: string;
+  // offeringId: string;
+  // courseId: string;
+  // courseCode: string;
+  // courseName: string;
+  // groupId: string;
+  // group: string;
+  // component: 'THEORY' | 'LABORATORY' | 'PRACTICE';
+  // dayOfWeek: number;
+  // startTime: string;
+  // endTime: string;
+  // local: string;
+  // classroom: string;
+  // teacher: string;
+
+  // id: string;
   selectionId: string;
   offeringId: string;
   courseId: string;
@@ -68,6 +84,8 @@ export interface SelectedSchedule {
   local: string;
   classroom: string;
   teacher: string;
+  selected: boolean;
+  enrolledGroupId: string | null;
 }
 
 export interface RegisterScheduleRequest {
