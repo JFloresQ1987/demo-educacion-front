@@ -1,0 +1,86 @@
+/* You can add global styles to this file, and also import other style files */
+@use './tailwind.css';
+@use './layout/layout.scss';
+@use 'primeicons/primeicons.css';
+@use './demo/demo.scss';
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    app-payment-voucher #voucher-print,
+    app-payment-voucher #voucher-print * {
+        visibility: visible !important;
+    }
+
+    app-payment-voucher #voucher-print {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        color: #000;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+    }
+
+    .print-company {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .print-company h2 {
+        font-size: 17px;
+        margin-bottom: 5px;
+    }
+
+    .print-company h3 {
+        font-size: 14px;
+    }
+
+    .print-number {
+        text-align: right;
+        margin-bottom: 20px;
+    }
+
+    .print-information {
+        margin-bottom: 20px;
+    }
+
+    .print-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .print-table th,
+    .print-table td {
+        border: 1px solid #333;
+        padding: 8px;
+        text-align: left;
+    }
+
+    .print-table th {
+        background: #eee !important;
+        print-color-adjust: exact;
+    }
+
+    .print-total {
+        text-align: right;
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    .print-footer {
+        margin-top: 40px;
+        text-align: center;
+    }
+}

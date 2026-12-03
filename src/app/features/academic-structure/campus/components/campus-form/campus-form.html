@@ -1,0 +1,128 @@
+<div class="card">
+  <p-breadcrumb [home]="breadcrumbHome" [model]="breadcrumbItems()"></p-breadcrumb>
+</div>
+
+<form [formGroup]="form">
+  <p-fluid>
+    <div class="flex mt-8">
+      <div class="card flex flex-col gap-6 w-full">
+        <div class="font-semibold text-xl">
+          {{ isEdit() ? 'Editar Sede' : 'Nueva Sede' }}
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <!-- <div class="flex flex-col gap-2 w-full">
+            ¿Es sede principal?
+            <input pInputText formControlName="isMain" />
+            <small class="text-red-500" *ngIf="hasError('isMain', 'required')">
+              La denominación es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('isMain', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('isMain', 'maxlength')">
+              Máximo 150 caracteres
+            </small>
+          </div> -->
+          <div class="flex flex-col gap-2 w-full">
+            Institución
+            <p-select
+              formControlName="institutionId"
+              [options]="institutions()"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              filterBy="name"
+              placeholder="Seleccione institución"
+              class="w-full"
+            >
+            </p-select>
+            <small class="text-red-500" *ngIf="hasError('institutionId', 'required')">
+              La institución es obligatoria
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Denominación
+            <input pInputText formControlName="name" [pAutoFocus]="true" />
+            <small class="text-red-500" *ngIf="hasError('name', 'required')">
+              La denominación es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('name', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('name', 'maxlength')">
+              Máximo 150 caracteres
+            </small>
+          </div>
+          <div class="flex flex-col gap-2 w-full">
+            Dirección
+            <input pInputText formControlName="address" />
+            <small class="text-red-500" *ngIf="hasError('address', 'required')">
+              El dirección es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('address', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('address', 'maxlength')">
+              Máximo 50 caracteres
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Teléfono
+            <input pInputText formControlName="phone" />
+            <small class="text-red-500" *ngIf="hasError('phone', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('phone', 'maxlength')">
+              Máximo 150 caracteres
+            </small>
+          </div>
+          <div class="flex flex-col gap-2 w-full">
+            Correo Electrónico
+            <input pInputText formControlName="email" />
+            <small class="text-red-500" *ngIf="hasError('email', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('email', 'maxlength')">
+              Máximo 50 caracteres
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          Comentario
+          <textarea pTextarea formControlName="reason" rows="4" style="resize: none"></textarea>
+
+          <small class="text-red-500" *ngIf="hasError('reason', 'required')">
+            El comentario es obligatorio
+          </small>
+          <small class="text-red-500" *ngIf="hasError('reason', 'minlength')">
+            Mínimo 3 caracteres
+          </small>
+          <small class="text-red-500" *ngIf="hasError('reason', 'maxlength')">
+            Máximo 500 caracteres
+          </small>
+        </div>
+        <div class="flex justify-end gap-2">
+          <p-button
+            label="Cancelar"
+            icon="pi pi-times"
+            severity="secondary"
+            outlined
+            (onClick)="onCancel()"
+            pTooltip="Cancelar Información"
+          />
+          <p-button
+            label="Guardar"
+            icon="pi pi-save"
+            [disabled]="form.invalid || form.pristine"
+            (onClick)="onSave()"
+            pTooltip="Guardar Información"
+          />
+        </div>
+      </div>
+    </div>
+  </p-fluid>
+</form>

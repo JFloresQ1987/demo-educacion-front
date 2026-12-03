@@ -1,0 +1,133 @@
+<div class="card">
+  <p-breadcrumb [home]="breadcrumbHome" [model]="breadcrumbItems()"></p-breadcrumb>
+</div>
+
+<form [formGroup]="form">
+  <p-fluid>
+    <div class="flex mt-8">
+      <div class="card flex flex-col gap-6 w-full">
+        <div class="font-semibold text-xl">
+          {{ isEdit() ? 'Editar Estudiante' : 'Nuevo Estudiante' }}
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Tipo Documento
+            <input pInputText formControlName="documentType" [pAutoFocus]="true" />
+            <small class="text-red-500" *ngIf="hasError('documentType', 'required')">
+              El tipo documento es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('documentType', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('documentType', 'maxlength')">
+              Máximo 20 caracteres
+            </small>
+          </div>
+          <div class="flex flex-col gap-2 w-full">
+            Número Documento
+            <input pInputText formControlName="documentNumber" />
+            <small class="text-red-500" *ngIf="hasError('documentNumber', 'required')">
+              el número documento es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('documentNumber', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('documentNumber', 'maxlength')">
+              Máximo 20 caracteres
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Nombres
+            <input pInputText formControlName="name" />
+            <small class="text-red-500" *ngIf="hasError('name', 'required')">
+              El nombre es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('name', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('name', 'maxlength')">
+              Máximo 100 caracteres
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Apellido Paterno
+            <input pInputText formControlName="firstName" />
+            <small class="text-red-500" *ngIf="hasError('firstName', 'required')">
+              El apellido paterno es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('firstName', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('firstName', 'maxlength')">
+              Máximo 100 caracteres
+            </small>
+          </div>
+          <div class="flex flex-col gap-2 w-full">
+            Apellido Materno
+            <input pInputText formControlName="lastName" />
+            <small class="text-red-500" *ngIf="hasError('lastName', 'required')">
+              El apellido materno es obligatoria
+            </small>
+            <small class="text-red-500" *ngIf="hasError('lastName', 'minlength')">
+              Debe tener al menos 3 caracteres
+            </small>
+            <small class="text-red-500" *ngIf="hasError('lastName', 'maxlength')">
+              Máximo 100 caracteres
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="flex flex-col gap-2 w-full">
+            Fecha Nacimiento
+            <p-datepicker
+              formControlName="birthDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              placeholder="dd/mm/aaaa"
+              [minDate]="minFecha"
+              [maxDate]="maxFecha"
+            />
+            <small class="text-red-500" *ngIf="hasError('birthDate', 'required')">
+              La fecha de nacimiento es obligatoria
+            </small>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          Comentario
+          <textarea pTextarea formControlName="reason" rows="4" style="resize: none"></textarea>
+
+          <small class="text-red-500" *ngIf="hasError('reason', 'required')">
+            El comentario es obligatorio
+          </small>
+          <small class="text-red-500" *ngIf="hasError('reason', 'minlength')">
+            Mínimo 3 caracteres
+          </small>
+          <small class="text-red-500" *ngIf="hasError('reason', 'maxlength')">
+            Máximo 500 caracteres
+          </small>
+        </div>
+        <div class="flex justify-end gap-2">
+          <p-button
+            label="Cancelar"
+            icon="pi pi-times"
+            severity="secondary"
+            outlined
+            (onClick)="onCancel()"
+            pTooltip="Cancelar Información"
+          />
+          <p-button
+            label="Guardar"
+            icon="pi pi-save"
+            [disabled]="form.invalid || form.pristine"
+            (onClick)="onSave()"
+            pTooltip="Guardar Información"
+          />
+        </div>
+      </div>
+    </div>
+  </p-fluid>
+</form>

@@ -1,0 +1,357 @@
+<p-toast position="top-right" />
+
+<div class="voucher-container">
+  <div class="page-header">
+    <div>
+      <h2>Comprobante de Pago</h2>
+      <span>Registro y emisión de pagos de estudiantes</span>
+    </div>
+  </div>
+
+  <form [formGroup]="form">
+    <!-- DATOS DEL ESTUDIANTE Y EMPRESA -->
+
+    <div class="voucher-data-grid">
+      <div class="voucher-student">
+        <p-fieldset legend="Datos del adquiriente">
+          <div class="form-grid">
+            <div class="field">
+              <label for="dni">DNI del estudiante</label>
+
+              <div class="search-container">
+                <input
+                  id="dni"
+                  pInputText
+                  formControlName="studentDni"
+                  maxlength="8"
+                  placeholder="Ingrese DNI"
+                  (keydown.enter)="$event.preventDefault(); searchStudent()"
+                />
+
+                <p-button
+                  label="VER"
+                  icon="pi pi-search"
+                  (onClick)="searchStudent()"
+                  [loading]="searchingStudent()"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Adquiriente</label>
+
+              <input
+                pInputText
+                [value]="studentName()"
+                readonly
+                placeholder="Nombre completo del estudiante"
+              />
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+
+      <div class="voucher-company">
+        <p-fieldset legend="Datos de la empresa">
+          <div class="field">
+            <label>R.U.C.</label>
+            <input pInputText [value]="companyRuc()" readonly />
+          </div>
+
+          <div class="field">
+            <label>N.º de boleta</label>
+            <input pInputText [value]="voucherNumber() || 'Se genera al registrar'" readonly />
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+
+    <!-- FECHA Y FORMA DE PAGO -->
+
+    <p-fieldset legend="Datos del comprobante" styleClass="company-fieldset">
+      <div class="payment-data-grid">
+        <div class="payment-field">
+          <div class="field">
+            <label>Fecha de emisión</label>
+
+            <p-datepicker
+              formControlName="issueDate"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [readonlyInput]="true"
+              appendTo="body"
+              styleClass="w-full"
+            />
+          </div>
+        </div>
+
+        <div class="payment-field">
+          <div class="field">
+            <label>Forma de pago</label>
+
+            <p-select
+              formControlName="paymentMethod"
+              [options]="paymentMethods"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Seleccione forma de pago"
+              styleClass="w-full"
+              appendTo="body"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <!-- DETALLES DEL COMPROBANTE -->
+
+    <p-fieldset legend="Detalle del comprobante" styleClass="detail-fieldset">
+      <div class="detail-header">
+        <h3></h3>
+
+        <p-button
+          label="Agregar concepto"
+          icon="pi pi-plus"
+          [outlined]="true"
+          (onClick)="addDetail()"
+          [disabled]="!!savedVoucher()"
+        />
+      </div>
+
+      <div formArrayName="details" class="table-container">
+        <p-table
+          [value]="details.controls"
+          [tableStyle]="{
+            'min-width': '650px',
+            width: '100%',
+            'table-layout': 'fixed',
+          }"
+          styleClass="p-datatable-sm p-datatable-gridlines"
+        >
+          <ng-template #header>
+            <tr>
+              <th class="quantity-column">Cantidad</th>
+              <th>Descripción</th>
+              <th class="price-column">P.U. (S/.)</th>
+              <th class="amount-column">Importe (S/.)</th>
+              <th class="action-column">Acción</th>
+            </tr>
+          </ng-template>
+
+          <ng-template #body let-row let-rowIndex="rowIndex">
+            <tr
+              [formGroupName]="rowIndex"
+              (click)="setActiveRow(rowIndex)"
+              [class.active-row]="activeRowIndex() === rowIndex"
+            >
+              <!-- Cantidad -->
+              <td class="quantity-cell">
+                <p-inputnumber
+                  formControlName="quantity"
+                  [min]="1"
+                  [useGrouping]="false"
+                  [showButtons]="true"
+                  [disabled]="!!savedVoucher()"
+                  styleClass="w-full"
+                />
+              </td>
+
+              <!-- Descripción -->
+              <td class="description-cell">
+                <input
+                  pInputText
+                  formControlName="description"
+                  placeholder="Concepto de pago"
+                  [readonly]="!!savedVoucher()"
+                  class="w-full"
+                />
+              </td>
+
+              <!-- Precio unitario -->
+              <td class="price-cell">
+                <p-inputnumber
+                  formControlName="unitPrice"
+                  mode="decimal"
+                  [min]="0.01"
+                  [minFractionDigits]="2"
+                  [maxFractionDigits]="2"
+                  [disabled]="!!savedVoucher()"
+                  styleClass="w-full"
+                />
+              </td>
+
+              <!-- Importe -->
+              <td class="amount-cell">
+                {{ getDetailAmount(rowIndex) | number: '1.2-2' }}
+              </td>
+
+              <!-- Acción -->
+              <td class="action-cell">
+                <p-button
+                  icon="pi pi-trash"
+                  severity="danger"
+                  [text]="true"
+                  [rounded]="true"
+                  (onClick)="removeDetail(rowIndex)"
+                  [disabled]="!!savedVoucher()"
+                />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- TOTAL -->
+
+      <div class="total-container">
+        <span>TOTAL:</span>
+        <span class="currency">S/.</span>
+
+        <strong>
+          {{ formattedTotal() }}
+        </strong>
+      </div>
+    </p-fieldset>
+
+    <!-- BOTONES -->
+
+    <div class="actions">
+      <p-button
+        label="Limpiar"
+        icon="pi pi-refresh"
+        [outlined]="true"
+        (onClick)="reset()"
+        [disabled]="loading()"
+      />
+
+      <p-button
+        [label]="savedVoucher() ? 'Imprimir nuevamente' : 'IMPRIMIR'"
+        icon="pi pi-print"
+        (onClick)="saveAndPrint()"
+        [loading]="loading()"
+        [disabled]="loading() || printing()"
+      />
+    </div>
+  </form>
+</div>
+
+<!-- COMPROBANTE PARA IMPRESIÓN -->
+
+@if (savedVoucher(); as voucher) {
+  <div id="voucher-print" class="print-container">
+    <!-- ENCABEZADO -->
+    <header class="print-header">
+      <div class="print-brand">
+        <img src="logo_cintdel.jpg" alt="Logo CINTDEL" class="print-logo" />
+
+        <div class="print-company">
+          <h1>{{ voucher.companyName }}</h1>
+          <p class="company-ruc">R.U.C.: {{ voucher.companyRuc }}</p>
+          <span class="company-description"> Centro de Innovación, Tecnología y Desarrollo </span>
+        </div>
+      </div>
+
+      <div class="print-document">
+        <span class="document-label">COMPROBANTE DE PAGO</span>
+        <h2>BOLETA DE PAGO</h2>
+        <div class="document-number">
+          {{ voucher.voucherNumber }}
+        </div>
+      </div>
+    </header>
+
+    <div class="print-divider"></div>
+
+    <!-- DATOS DEL ADQUIRIENTE -->
+    <section class="print-section">
+      <h3 class="section-title">DATOS DEL ADQUIRIENTE</h3>
+
+      <div class="information-grid">
+        <div class="information-item">
+          <span class="information-label">Apellidos y nombres</span>
+          <strong>{{ voucher.acquirerName }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span class="information-label">DNI</span>
+          <strong>{{ voucher.studentDni }}</strong>
+        </div>
+
+        <div class="information-item">
+          <span class="information-label">Fecha de emisión</span>
+          <strong>
+            {{ voucher.issueDate | date: 'dd/MM/yyyy' }}
+          </strong>
+        </div>
+
+        <div class="information-item">
+          <span class="information-label">Forma de pago</span>
+          <!-- <strong>{{ voucher.paymentMethod }}</strong> -->
+          <strong>{{ getPaymentMethodLabel(voucher.paymentMethod) }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETALLE -->
+    <section class="print-section">
+      <h3 class="section-title">DETALLE DEL COMPROBANTE</h3>
+
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th class="column-quantity">CANT.</th>
+            <th class="column-description">DESCRIPCIÓN</th>
+            <th class="column-price">P. UNIT. (S/.)</th>
+            <th class="column-amount">IMPORTE (S/.)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (detail of voucher.details; track detail.id) {
+            <tr>
+              <td class="text-center">
+                {{ detail.quantity }}
+              </td>
+
+              <td class="description">
+                {{ detail.description }}
+              </td>
+
+              <td class="text-right">
+                {{ detail.unitPrice | number: '1.2-2' }}
+              </td>
+
+              <td class="text-right">
+                {{ detail.amount | number: '1.2-2' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TOTAL -->
+    <section class="print-summary">
+      <div class="summary-label">IMPORTE TOTAL</div>
+
+      <div class="summary-amount">
+        <span>S/.</span>
+        {{ voucher.total | number: '1.2-2' }}
+      </div>
+    </section>
+
+    <br /><br />
+    <div class="print-divider"></div>
+
+    <!-- PIE -->
+    <footer class="print-footer">
+      <p class="footer-thanks">¡Gracias por su pago!</p>
+
+      <p class="footer-message">Este documento acredita el pago realizado.</p>
+
+      <!-- <div class="footer-line"></div>
+
+      <span>{{ voucher.companyName }}</span> -->
+    </footer>
+  </div>
+}

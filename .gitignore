@@ -1,0 +1,45 @@
+# Salida compilada
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Dependencias de Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# Archivos de caché y temporales de Angular
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# Editores e IDEs
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code (opcional: descomenta si no compartes configuración)
+# .vscode/*
+# !.vscode/settings.json
+# !.vscode/tasks.json
+# !.vscode/launch.json
+# !.vscode/extensions.json
+.history/*
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Variables de entorno (si usas archivos .env)
+.env
+.env.local
+.env.*.local

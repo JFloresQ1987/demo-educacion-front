@@ -1,0 +1,328 @@
+<div class="schedule-page">
+  <header class="page-header">
+    <div>
+      <h1>Establecer horario de clases</h1>
+      <p>Configuración y programación de horarios académicos</p>
+    </div>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <!-- INFORMACIÓN DE LA CARRERA -->
+    <section class="schedule-card">
+      <h2>Información académica</h2>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Carrera técnica o especialidad *</label>
+          <p-select
+            formControlName="careerId"
+            [options]="careers()"
+            (ngModelChange)="onCareerChange($event)"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccione una carrera"
+            [filter]="true"
+            filterBy="name"
+            [showClear]="true"
+          />
+        </div>
+
+        <div class="field syllabus-field">
+          <label>Temario de carrera técnica o especialidad</label>
+          <textarea
+            pTextarea
+            [value]="careerSyllabus()"
+            readonly
+            rows="4"
+            class="w-full"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label>Nivel de módulo *</label>
+          <p-select
+            formControlName="academicModuleId"
+            [options]="modules()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccione módulo"
+          />
+        </div>
+
+        <div class="field">
+          <label>Grupo de curso *</label>
+          <p-select
+            formControlName="courseGroupId"
+            [options]="groups()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccione grupo"
+          />
+        </div>
+
+        <div class="field">
+          <label>Fecha de inicio *</label>
+          <p-datepicker
+            formControlName="startDate"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            [readonlyInput]="true"
+            styleClass="w-full"
+          />
+        </div>
+
+        <div class="field">
+          <label>Fecha de fin *</label>
+          <p-datepicker
+            formControlName="endDate"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            [readonlyInput]="true"
+            styleClass="w-full"
+          />
+        </div>
+
+        <div class="field">
+          <label>Color del horario</label>
+          <p-colorpicker
+            [ngModel]="color()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="color.set($event)"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCAL Y AULA -->
+    <section class="schedule-card">
+      <h2>Ubicación y personal docente</h2>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Local de estudio *</label>
+          <p-select
+            formControlName="campusId"
+            [options]="campuses()"
+            (onChange)="onCampusesChange($event.value)"
+            optionLabel="name"
+            placeholder="Seleccione local"
+            [showClear]="true"
+          />
+        </div>
+
+        <div class="field">
+          <label>Aula de estudio *</label>
+          <p-select
+            formControlName="classroomId"
+            [options]="classrooms()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccione aula"
+          />
+        </div>
+
+        <div class="field">
+          <label>Nombre del profesor *</label>
+          <p-select
+            formControlName="teacherId"
+            [options]="teachers()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Seleccione profesor"
+            [filter]="true"
+          />
+        </div>
+
+        <div class="field">
+          <label>Capacidad máxima del aula</label>
+          <p-inputnumber
+            [ngModel]="classroomCapacity()"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="true"
+            styleClass="w-full"
+          />
+        </div>
+
+        <div class="field">
+          <label>Cantidad de estudiantes aptos</label>
+          <p-inputnumber
+            [ngModel]="eligibleStudents()"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="true"
+            styleClass="w-full"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- HORARIO -->
+    <section class="schedule-card">
+      <div class="section-heading">
+        <div>
+          <h2>Horario establecido</h2>
+          <p>Seleccione los bloques horarios disponibles</p>
+        </div>
+
+        <div class="schedule-legend">
+          <span><i class="legend-free"></i> Libre</span>
+          <span><i class="legend-occupied"></i> Ocupado</span>
+          <span><i class="legend-selected"></i> Seleccionado</span>
+        </div>
+      </div>
+
+      <div class="schedule-table-wrapper">
+        <table class="schedule-grid">
+          <thead>
+            <tr>
+              <th class="time-column">HORA</th>
+
+              @for (day of days; track day.value) {
+                <th>{{ day.label }}</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (slot of slots; track slot.startTime) {
+              <tr>
+                <td class="time-cell">
+                  {{ slot.startTime }}
+                  -
+                  {{ slot.endTime }}
+                </td>
+
+                @for (day of days; track day.value) {
+                  @let cell = getCell(day.value, slot.startTime);
+
+                  <td>
+                    @if (cell) {
+                      <button
+                        type="button"
+                        class="schedule-cell"
+                        [class.occupied]="cell.occupied"
+                        [class.selected]="cell.selected"
+                        [style.backgroundColor]="
+                          cell.selected
+                            ? color() || '#3B82F6'
+                            : cell.occupied
+                              ? cell.offering?.color || '#DC2626'
+                              : null
+                        "
+                        [disabled]="cell.occupied"
+                        [pTooltip]="
+                          cell.occupied
+                            ? 'Horario ocupado'
+                            : cell.selected
+                              ? 'Quitar selección'
+                              : 'Seleccionar horario'
+                        "
+                        (click)="toggleCell(cell)"
+                      >
+                        @if (cell.occupied) {
+                          <span>Ocupado</span>
+                        } @else if (cell.selected) {
+                          <span>Seleccionado</span>
+                        }
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="schedule-footer">
+        <div class="weekly-hours">
+          <span>Total de horas a la semana</span>
+          <strong>{{ totalWeeklyHours() }} horas</strong>
+        </div>
+
+        <p-button
+          label="Limpiar selección"
+          icon="pi pi-eraser"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (onClick)="selectedBlocks.set([])"
+        />
+
+        <p-button
+          label="Agregar horario"
+          icon="pi pi-calendar-plus"
+          type="submit"
+          [loading]="loading()"
+          [disabled]="loading() || selectedBlocks().length === 0"
+        />
+      </div>
+    </section>
+  </form>
+
+  <!-- RESUMEN -->
+  <section class="schedule-card">
+    <h2>Resumen de horario de clases</h2>
+
+    <p-table
+      [value]="offerings()"
+      [paginator]="true"
+      [rows]="10"
+      [showGridlines]="true"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template #header>
+        <tr>
+          <th>N°</th>
+          <th>Carrera técnica o especialidad</th>
+          <th>Módulo</th>
+          <th>Grupo</th>
+          <th>Local</th>
+          <th>Aula</th>
+          <th>Día y hora</th>
+          <th>Profesor</th>
+          <th>Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-item let-rowIndex="rowIndex">
+        <tr>
+          <td>{{ rowIndex + 1 }}</td>
+          <td>{{ item.careerName }}</td>
+          <td>{{ item.moduleName }}</td>
+          <td>{{ item.groupName }}</td>
+          <td>{{ item.campusName }}</td>
+          <td>{{ item.classroomName }}</td>
+
+          <td>
+            @for (block of item.blocks; track block.id) {
+              <div>
+                {{ block.dayOfWeek }}
+                {{ block.startTime }} - {{ block.endTime }}
+              </div>
+            }
+          </td>
+
+          <td>{{ item.teacherName }}</td>
+
+          <td>
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              [rounded]="true"
+              pTooltip="Cancelar horario"
+              type="button"
+              (onClick)="removeSchedule(item.id)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" class="text-center">No existen horarios registrados.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+</div>

@@ -1,0 +1,145 @@
+:host {
+    display: block;
+}
+
+.schedule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--p-surface-ground);
+}
+
+.page-header {
+    h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--p-text-color);
+    }
+
+    p {
+        margin: 0.5rem 0 0;
+        color: var(--p-text-muted-color);
+        font-size: 0.875rem;
+    }
+}
+
+.section-card {
+    padding: 1.25rem;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 0.75rem;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+
+    i {
+        font-size: 1.2rem;
+        color: var(--p-primary-color);
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+}
+
+.section-subtitle {
+    margin: 1.5rem 0 0.75rem;
+
+    h3 {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+}
+
+.form-field,
+.module-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+}
+
+.form-field {
+    max-width: 500px;
+}
+
+.module-selector {
+    margin-top: 1.25rem;
+    max-width: 300px;
+}
+
+.module-select {
+    width: 100%;
+}
+
+.table-container {
+    width: 100%;
+    overflow: hidden;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.empty-message {
+    padding: 1.5rem !important;
+    text-align: center;
+    color: var(--p-text-muted-color);
+}
+
+.enrolled-row {
+    opacity: 0.55;
+    background: var(--p-surface-100);
+}
+
+:host ::ng-deep {
+    .p-datatable {
+        font-size: 0.8rem;
+    }
+
+    .p-datatable-thead>tr>th {
+        white-space: nowrap;
+        font-weight: 700;
+    }
+
+    .p-datatable-tbody>tr {
+        cursor: pointer;
+    }
+
+    .p-datatable-tbody>tr.p-highlight {
+        background: var(--p-highlight-background);
+        color: var(--p-highlight-color);
+    }
+}
+
+@media (max-width: 768px) {
+    .schedule-container {
+        padding: 0.75rem;
+    }
+
+    .section-card {
+        padding: 0.75rem;
+    }
+
+    .actions {
+        justify-content: stretch;
+
+        p-button {
+            width: 100%;
+        }
+    }
+}

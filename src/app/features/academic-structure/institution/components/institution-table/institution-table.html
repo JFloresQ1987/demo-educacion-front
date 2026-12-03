@@ -1,0 +1,78 @@
+<p-table
+  [value]="items"
+  [loading]="loading"
+  dataKey="id"
+  [paginator]="true"
+  [lazy]="true"
+  [rows]="rows"
+  [totalRecords]="totalRecords"
+  [rowsPerPageOptions]="[10, 25, 50, 100]"
+  (onLazyLoad)="onLazyLoad($event)"
+  [rowHover]="true"
+  [showGridlines]="true"
+  responsiveLayout="scroll"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Página {currentPage} de {totalPages} | Mostrando del {first} al {last} de {totalRecords} Registros"
+>
+  <ng-template #caption>
+    <div class="flex items-center justify-between">
+      <h5 class="m-0">Gestión de la Institución</h5>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="header">
+    <tr class="custom-header">
+      <th class="center-cell" style="width: 4rem">N°</th>
+      <th class="center-cell">Código</th>
+      <th>Denominación</th>
+      <th class="center-cell">Estado</th>
+      <th class="center-cell" style="width: 11rem">Acciones</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+    <tr>
+      <td class="center-cell">{{ rowIndex + 1 }}</td>
+      <td class="center-cell">{{ item.code }}</td>
+      <td>{{ item.name }}</td>
+      <td class="center-cell">
+        <p-tag [value]="item.status" [severity]="getSeverity(item.status)" />
+      </td>
+      <td class="center-cell flex gap-2 justify-center">
+        <p-button
+          icon="pi pi-pencil"
+          rounded
+          outlined
+          (click)="edit.emit(item)"
+          pTooltip="Editar Registro"
+          tooltipPosition="bottom"
+        />
+        <p-button
+          [icon]="item.status === 'ACTIVE' ? 'pi pi-thumbs-down' : 'pi pi-thumbs-up'"
+          [severity]="item.status === 'ACTIVE' ? 'secondary' : 'success'"
+          rounded
+          outlined
+          (click)="toggleStatus.emit(item)"
+          pTooltip="Cambiar Estado del Registro"
+          tooltipPosition="bottom"
+        />
+        <p-button
+          icon="pi pi-trash"
+          severity="danger"
+          rounded
+          outlined
+          (click)="remove.emit(item)"
+          pTooltip="Eliminar Registro"
+          tooltipPosition="bottom"
+        />
+      </td>
+    </tr>
+  </ng-template>
+
+  <!-- EMPTY -->
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5">No hay registros encontrados.</td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,37 @@
+<div class="card">
+  <p-breadcrumb [model]="breadcrumbItems" [home]="breadcrumbHome" />
+</div>
+
+<p-toolbar class="mb-6">
+  <ng-template #start>
+    <p-button
+      label="Nuevo"
+      icon="pi pi-plus"
+      severity="primary"
+      (onClick)="onNewRow()"
+      pTooltip="Nuevo Registro"
+      tooltipPosition="bottom"
+    />
+  </ng-template>
+</p-toolbar>
+
+<app-period-table
+  [items]="items()"
+  [loading]="loading()"
+  [totalRecords]="totalRecords()"
+  [rows]="rows"
+  [page]="page"
+  (pageChange)="onPageChange($event)"
+  (edit)="onEditRow($event)"
+  (remove)="onDeleteRow($event)"
+  (toggleStatus)="onChangeStatusRow($event)"
+/>
+
+<app-confirm-dialog
+  [visible]="dialog().visible"
+  [reason]="dialog().reason"
+  [config]="dialog().config"
+  (reasonChange)="onDialogReasonChange($event)"
+  (confirm)="confirmDialog()"
+  (cancel)="resetDialog()"
+/>

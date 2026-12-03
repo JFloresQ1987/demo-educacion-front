@@ -1,0 +1,245 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="schedule-container">
+  <header class="page-header">
+    <div>
+      <h2>Horario del estudiante</h2>
+      <p>Consulta y registra los horarios de tus cursos académicos.</p>
+    </div>
+  </header>
+
+  <!-- DATOS ACADÉMICOS -->
+  <section class="section-card">
+    <div class="section-title">
+      <i class="pi pi-graduation-cap"></i>
+      <h3>Información académica</h3>
+    </div>
+
+    <div class="form-field">
+      <label for="career">Carrera técnica o especialidad</label>
+
+      <p-select
+        inputId="career"
+        [options]="careers()"
+        [ngModel]="selectedCareer()"
+        (ngModelChange)="onCareerChange($event)"
+        optionLabel="name"
+        placeholder="Seleccione una carrera"
+        [filter]="true"
+        filterBy="name"
+        [showClear]="true"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div class="section-subtitle">
+      <h3>Resumen de mis notas académicas</h3>
+    </div>
+
+    <p-table
+      [value]="grades()"
+      [scrollable]="true"
+      scrollHeight="250px"
+      styleClass="p-datatable-sm p-datatable-striped"
+      [tableStyle]="{ 'min-width': '650px' }"
+      [rowTrackBy]="trackByCourseId"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Módulo</th>
+          <th>Sigla</th>
+          <th>Nombre del curso (teoría y práctica)</th>
+          <th class="text-center">Nota del curso</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-item>
+        <tr>
+          <td>{{ item.course.module.name }}</td>
+          <td>{{ item.course.code }}</td>
+          <td>{{ item.course.name }}</td>
+          <td class="text-center">
+            {{ item.grade }}
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="4" class="empty-message">No existen notas académicas para mostrar.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div class="module-selector">
+      <label for="module">Módulo</label>
+
+      <p-select
+        inputId="module"
+        [options]="modules()"
+        [ngModel]="selectedModule()"
+        (ngModelChange)="onModuleChange($event)"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Seleccione un módulo"
+        [showClear]="true"
+        styleClass="module-select"
+      />
+    </div>
+  </section>
+
+  <!-- HORARIOS DISPONIBLES -->
+  <section class="section-card">
+    <div class="section-title">
+      <i class="pi pi-calendar"></i>
+      <h3>Horario disponible para mis cursos</h3>
+    </div>
+
+    <div class="table-container">
+      <p-table
+        [value]="availableSchedules()"
+        [selection]="selectedAvailable()"
+        (selectionChange)="onAvailableSelectionChange($event)"
+        dataKey="id"
+        selectionMode="multiple"
+        [scrollable]="true"
+        scrollHeight="320px"
+        styleClass="p-datatable-sm p-datatable-striped"
+        [tableStyle]="{ 'min-width': '1000px' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th style="width: 45px">
+              <p-tableHeaderCheckbox />
+            </th>
+            <th>Carrera técnica o especialidad</th>
+            <th>Módulo</th>
+            <th>Grupo</th>
+            <th>Local</th>
+            <th>Aula</th>
+            <th>Curso</th>
+            <th>Tipo</th>
+            <th>Día y hora</th>
+            <th>Profesor</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-item>
+          <tr
+            [pSelectableRow]="item"
+            [class.enrolled-row]="item.enrolledGroupId && item.enrolledGroupId !== item.groupId"
+          >
+            <td>
+              <p-tableCheckbox [value]="item" />
+            </td>
+            <td>{{ selectedCareer()?.name }}</td>
+            <td>{{ selectedModule() }}</td>
+            <td>{{ item.group }}</td>
+            <td>{{ item.local }}</td>
+            <td>{{ item.classroom }}</td>
+            <td>{{ item.courseName }}</td>
+            <td>{{ getComponentName(item.component) }}</td>
+            <td>
+              {{ getDayName(item.dayOfWeek) }}
+              {{ item.startTime }} - {{ item.endTime }}
+            </td>
+            <td>{{ item.teacher }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="10" class="empty-message">
+              Seleccione una carrera y un módulo para consultar los horarios disponibles.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="actions">
+      <p-button
+        label="Agregar horario"
+        icon="pi pi-plus"
+        severity="primary"
+        [disabled]="!canRegister()"
+        [loading]="loading()"
+        (onClick)="registerSchedules()"
+      />
+    </div>
+  </section>
+
+  <!-- HORARIOS SELECCIONADOS -->
+  <section class="section-card">
+    <div class="section-title">
+      <i class="pi pi-calendar-check"></i>
+      <h3>Mi horario seleccionado</h3>
+    </div>
+
+    <div class="table-container">
+      <p-table
+        [value]="selectedSchedules()"
+        [selection]="selectedRegistered()"
+        (selectionChange)="onRegisteredSelectionChange($event)"
+        dataKey="offeringId"
+        selectionMode="multiple"
+        [scrollable]="true"
+        scrollHeight="320px"
+        styleClass="p-datatable-sm p-datatable-striped"
+        [tableStyle]="{ 'min-width': '1000px' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th style="width: 45px">
+              <p-tableHeaderCheckbox />
+            </th>
+            <th>Curso</th>
+            <th>Grupo</th>
+            <th>Local</th>
+            <th>Aula</th>
+            <th>Tipo</th>
+            <th>Día y hora</th>
+            <th>Profesor</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-item>
+          <tr [pSelectableRow]="item">
+            <td>
+              <p-tableCheckbox [value]="item" />
+            </td>
+            <td>{{ item.courseName }}</td>
+            <td>{{ item.group }}</td>
+            <td>{{ item.local }}</td>
+            <td>{{ item.classroom }}</td>
+            <td>{{ getComponentName(item.component) }}</td>
+            <td>
+              {{ getDayName(item.dayOfWeek) }}
+              {{ item.startTime }} - {{ item.endTime }}
+            </td>
+            <td>{{ item.teacher }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="8" class="empty-message">Aún no tienes horarios registrados.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="actions">
+      <p-button
+        label="Quitar horario"
+        icon="pi pi-trash"
+        severity="danger"
+        [outlined]="true"
+        [disabled]="!canRemove()"
+        [loading]="loading()"
+        (onClick)="removeSchedules()"
+      />
+    </div>
+  </section>
+</div>
